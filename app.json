@@ -1,0 +1,18 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/scan/scan",
+    "pages/logs/logs",
+    "pages/settings/settings"
+  ],
+  "window": {
+    "navigationBarTitleText": "SolarBox 智控",
+    "navigationBarBackgroundColor": "#081120",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#081120",
+    "backgroundTextStyle": "light",
+    "enablePullDownRefresh": false
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

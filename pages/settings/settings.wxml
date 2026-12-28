@@ -1,0 +1,96 @@
+<view class="page">
+  <view class="header">
+    <text class="page-title">系统设置</text>
+    <text class="page-sub">工作模式、设备信息与软件说明</text>
+  </view>
+
+  <view class="card">
+    <view class="card-head">
+      <text class="card-title">工作模式</text>
+      <text class="card-note">可随时切换</text>
+    </view>
+
+    <view class="mode-option {{mode == 'mock' ? 'active' : ''}}" data-mode="mock" bindtap="onModeTap">
+      <view class="mode-icon mock">DEMO</view>
+      <view class="mode-info">
+        <text class="mode-name">模拟演示模式</text>
+        <text class="mode-desc">内置虚拟 SolarBox 硬件，无需真实设备即可体验电量查看、照明控制与太阳能板展开/收起</text>
+      </view>
+      <view class="radio {{mode == 'mock' ? 'on' : ''}}">
+        <view class="radio-dot"></view>
+      </view>
+    </view>
+
+    <view class="mode-option {{mode == 'ble' ? 'active' : ''}}" data-mode="ble" bindtap="onModeTap">
+      <view class="mode-icon ble">BLE</view>
+      <view class="mode-info">
+        <text class="mode-name">真实蓝牙模式</text>
+        <text class="mode-desc">通过低功耗蓝牙连接 SolarBox 硬件（BLE 透传模块），读取真实电量并控制照明与舵机</text>
+      </view>
+      <view class="radio {{mode == 'ble' ? 'on' : ''}}">
+        <view class="radio-dot"></view>
+      </view>
+    </view>
+
+    <view class="mode-note" wx:if="{{mode == 'mock'}}">
+      <text>模拟逻辑：太阳能板展开约需 {{panelMotionSeconds}} 秒（先升起支架再展开面板）；展开后模拟太阳能充电；照明开启时模拟放电；电量按 3 串锂电池电压曲线估算，每秒上报一次状态。</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-head">
+      <text class="card-title">设备信息</text>
+      <text class="card-note">{{deviceInfo.connectedText}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">设备名称</text>
+      <text class="info-value">{{deviceInfo.name}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">设备编号</text>
+      <text class="info-value mono">{{deviceInfo.deviceId}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">固件版本</text>
+      <text class="info-value">{{deviceInfo.firmware}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">协议版本</text>
+      <text class="info-value">V{{deviceInfo.protocol}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">电池容量</text>
+      <text class="info-value">{{deviceInfo.capacityText}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">工作模式</text>
+      <text class="info-value">{{deviceInfo.modeText}}</text>
+    </view>
+    <view class="info-row last">
+      <text class="info-label">连接状态</text>
+      <text class="info-value {{connected ? 'green' : ''}}">{{connected ? '已连接' : '未连接'}}</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="card-head">
+      <text class="card-title">关于软件</text>
+      <text class="card-note">V{{appVersion}}</text>
+    </view>
+    <text class="about-name">{{appName}}</text>
+    <text class="about-desc">本软件是户外应急太阳能供电盒的配套微信小程序，主要功能包括：</text>
+    <view class="feature-list">
+      <view class="feature-item"><view class="feature-dot"></view><text>实时查看电池电量、电压与充电/放电状态</text></view>
+      <view class="feature-item"><view class="feature-dot"></view><text>远程开启与关闭应急照明灯组</text></view>
+      <view class="feature-item"><view class="feature-dot"></view><text>控制太阳能板展开与收起，并显示动作进度</text></view>
+      <view class="feature-item"><view class="feature-dot"></view><text>BLE 通信协议解析、断线自动重连与运行日志</text></view>
+      <view class="feature-item"><view class="feature-dot"></view><text>无硬件模拟演示模式，便于展示与功能测试</text></view>
+    </view>
+    <view class="about-meta">
+      <text>软件版本：V{{appVersion}}</text>
+      <text>通信协议：V{{protocolVersion}}</text>
+    </view>
+  </view>
+
+  <view class="btn btn-ghost danger" bindtap="onResetTap" hover-class="btn-hover">重置演示数据</view>
+</view>

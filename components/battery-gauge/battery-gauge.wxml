@@ -1,0 +1,18 @@
+<view class="gauge">
+  <view class="ring" style="{{ringStyle}}">
+    <view class="ring-inner">
+      <view class="value-row">
+        <text class="value">{{displayPercent}}</text>
+        <text class="unit" wx:if="{{connected}}">%</text>
+      </view>
+      <text class="label">剩余电量</text>
+    </view>
+  </view>
+  <view class="meta">
+    <text class="voltage">{{connected ? voltageText : '--'}}</text>
+    <view class="chip {{statusTone}}">
+      <view class="chip-dot"></view>
+      <text>{{statusText}}</text>
+    </view>
+  </view>
+</view>

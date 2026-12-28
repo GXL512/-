@@ -1,0 +1,98 @@
+<view class="page">
+  <view class="header-row">
+    <view class="header-text">
+      <text class="page-title">设备连接</text>
+      <text class="page-sub">{{mode == 'mock' ? '模拟演示模式 · 无需真实硬件' : '真实蓝牙模式 · 请确保手机蓝牙已开启'}}</text>
+    </view>
+    <view class="mode-tag {{mode == 'mock' ? 'mock' : 'ble'}}">{{mode == 'mock' ? '模拟演示' : '真实蓝牙'}}</view>
+  </view>
+
+  <view class="card connected-card" wx:if="{{connected}}">
+    <view class="connected-top">
+      <view class="connected-icon">BLE</view>
+      <view class="connected-info">
+        <text class="connected-name">{{connectedName}}</text>
+        <text class="connected-sub">已连接 · 信号 {{connectedRssi}}</text>
+      </view>
+      <view class="online-chip">
+        <view class="online-dot"></view>
+        <text>在线</text>
+      </view>
+    </view>
+    <view class="connected-actions">
+      <view class="btn btn-ghost flex-1" bindtap="onDisconnectTap" hover-class="btn-hover">断开连接</view>
+      <view class="btn btn-primary flex-1" bindtap="onBackHome" hover-class="btn-hover">返回控制台</view>
+    </view>
+  </view>
+
+  <view class="card scan-card">
+    <view class="radar {{scanning ? 'scanning' : ''}}">
+      <view class="radar-ring"></view>
+      <view class="radar-ring"></view>
+      <view class="radar-ring"></view>
+      <view class="radar-core">BLE</view>
+    </view>
+    <text class="scan-status">{{scanStatusText}}</text>
+    <view class="btn {{scanning ? 'btn-ghost' : 'btn-primary'}} scan-btn" bindtap="onScanButtonTap" hover-class="btn-hover">
+      <text>{{scanButtonText}}</text>
+    </view>
+    <view class="error-box" wx:if="{{errorText}}">
+      <text class="error-text">{{errorText}}</text>
+      <text class="error-retry" bindtap="startScan">重试</text>
+    </view>
+  </view>
+
+  <view class="section-head" wx:if="{{lastDevice && !connected}}">
+    <text class="section-title">上次连接</text>
+  </view>
+  <view class="card last-card" wx:if="{{lastDevice && !connected}}">
+    <view class="device-main">
+      <view class="dev-icon">BLE</view>
+      <view class="dev-info">
+        <text class="dev-name">{{lastDevice.name}}</text>
+        <text class="dev-id">{{lastDevice.shortId}}</text>
+      </view>
+      <view class="connect-btn" bindtap="onConnectLastTap">快速连接</view>
+    </view>
+  </view>
+
+  <view class="section-head" wx:if="{{devices.length}}">
+    <text class="section-title">附近的 SolarBox 设备</text>
+    <text class="section-note">{{devices.length}} 个</text>
+  </view>
+  <view class="card device-card" wx:for="{{devices}}" wx:key="deviceId">
+    <view class="device-main">
+      <view class="dev-icon">BLE</view>
+      <view class="dev-info">
+        <text class="dev-name">{{item.name}}</text>
+        <text class="dev-id">{{item.shortId}} · {{item.rssiText}}</text>
+      </view>
+      <view class="rssi-bars">
+        <view class="rssi-bar {{item.level >= 1 ? 'on' : ''}}"></view>
+        <view class="rssi-bar {{item.level >= 2 ? 'on' : ''}}"></view>
+        <view class="rssi-bar {{item.level >= 3 ? 'on' : ''}}"></view>
+        <view class="rssi-bar {{item.level >= 4 ? 'on' : ''}}"></view>
+      </view>
+      <view class="connect-btn {{item.isConnected ? 'is-connected' : ''}}" data-index="{{index}}" bindtap="onConnectTap">{{item.isConnected ? '已连接' : '连接'}}</view>
+    </view>
+  </view>
+
+  <view class="empty card" wx:if="{{!connected && !devices.length && !scanning}}">
+    <text>{{mode == 'mock' ? '点击“开始扫描”，将发现内置的 SolarBox 演示设备' : '未发现设备，请确认硬件已上电且 BLE 模块处于广播状态'}}</text>
+  </view>
+
+  <view class="tips">
+    <text class="tips-title">连接说明</text>
+    <text class="tips-line">1. 设备名称以 SolarBox 开头，硬件通过 BLE 透传模块对外广播。</text>
+    <text class="tips-line">2. 连接后自动订阅状态通知，电量、照明与面板状态每秒同步一次。</text>
+    <text class="tips-line">3. 模拟演示模式由小程序内置虚拟设备提供数据，不访问手机蓝牙。</text>
+  </view>
+
+  <view class="connecting-mask" wx:if="{{connecting}}">
+    <view class="connecting-box">
+      <view class="spinner"></view>
+      <text class="connecting-text">{{connectingText}}</text>
+      <text class="connecting-sub">请保持手机与设备靠近</text>
+    </view>
+  </view>
+</view>

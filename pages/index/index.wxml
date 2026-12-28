@@ -1,0 +1,123 @@
+<view class="page">
+  <view class="topbar">
+    <view class="conn {{connected ? 'is-on' : ''}}" bindtap="onConnectionTap">
+      <view class="conn-dot"></view>
+      <view class="conn-text">
+        <text class="conn-title">{{connTitleText}}</text>
+        <text class="conn-sub">{{deviceSubText}}</text>
+      </view>
+      <view class="conn-arrow">›</view>
+    </view>
+    <view class="mode-tag {{mode == 'mock' ? 'mock' : 'ble'}}" bindtap="goSettings">{{modeLabel}}</view>
+  </view>
+
+  <view class="mock-banner" wx:if="{{mode == 'mock'}}" bindtap="goSettings">
+    <view class="banner-dot"></view>
+    <text>当前为无硬件演示模式，数据由内置虚拟设备生成</text>
+  </view>
+
+  <view class="card battery-card">
+    <view class="card-head">
+      <text class="card-title">电池状态</text>
+      <text class="card-note">100Wh 锂电池组</text>
+    </view>
+
+    <battery-gauge
+      percent="{{soc}}"
+      connected="{{connected}}"
+      voltage-text="{{voltageText}}"
+      status-text="{{batteryStatusText}}"
+      status-tone="{{statusTone}}"
+      charging="{{charging}}"
+    />
+
+    <view class="stats">
+      <view class="stat">
+        <text class="stat-value">{{energyText}}</text>
+        <text class="stat-label">可用能量</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat">
+        <text class="stat-value">{{runtimeText}}</text>
+        <text class="stat-label">10W 负载续航</text>
+      </view>
+    </view>
+
+    <view class="trend" wx:if="{{trendBars.length > 1}}">
+      <view class="trend-head">
+        <text class="trend-title">电量趋势</text>
+        <text class="trend-note">{{charging ? '太阳能输入' : (ledOn ? '照明放电' : '低功耗待机')}}</text>
+      </view>
+      <view class="trend-bars">
+        <view class="trend-bar" wx:for="{{trendBars}}" wx:key="id" style="height: {{item.h}}%;"></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card led-card {{ledOn && connected ? 'is-on' : ''}}">
+    <view class="device-row">
+      <view class="device-icon led-icon {{ledOn && connected ? 'on' : ''}}">
+        <view class="bulb"></view>
+        <view class="bulb-ray ray-1"></view>
+        <view class="bulb-ray ray-2"></view>
+        <view class="bulb-ray ray-3"></view>
+      </view>
+      <view class="device-info">
+        <text class="device-title">应急照明</text>
+        <text class="device-desc">8 路高亮 LED · 约 4W</text>
+        <text class="device-state {{ledOn && connected ? 'on' : ''}}">{{ledStateText}}</text>
+      </view>
+      <switch checked="{{ledOn}}" color="#34d399" disabled="{{!connected || ledBusy}}" bindchange="onLedChange" />
+    </view>
+  </view>
+
+  <view class="card panel-card">
+    <view class="card-head">
+      <text class="card-title">太阳能板</text>
+      <view class="state-chip {{panelChipClass}}">
+        <view class="state-dot"></view>
+        <text>{{panelLabel}}</text>
+      </view>
+    </view>
+
+    <panel-scene state="{{panelState}}" progress="{{panelProgress}}" connected="{{connected}}" />
+
+    <view class="progress-wrap" wx:if="{{panelState == 1 || panelState == 3}}">
+      <view class="progress-track">
+        <view class="progress-fill" style="width: {{panelProgress}}%;"></view>
+      </view>
+      <text class="progress-text">{{panelProgress}}%</text>
+    </view>
+
+    <view class="panel-actions">
+      <view class="btn btn-primary {{canDeploy ? '' : 'disabled'}}" bindtap="onDeployTap" hover-class="btn-hover">
+        <text>展开太阳能板</text>
+      </view>
+      <view class="btn btn-ghost {{canStow ? '' : 'disabled'}}" bindtap="onStowTap" hover-class="btn-hover">
+        <text>收起</text>
+      </view>
+    </view>
+
+    <view class="low-tip" wx:if="{{lowBattery && panelState == 0}}">电池电量过低，已禁止展开太阳能板</view>
+    <view class="panel-hint" wx:if="{{connected && !lowBattery && panelState == 0}}">展开约需 5 秒，迎光后可自动为电池充电</view>
+    <view class="panel-hint" wx:if="{{connected && panelState == 2}}">太阳能板已展开，正在采集光能</view>
+    <view class="panel-hint" wx:if="{{!connected}}">连接设备后可控制太阳能板展开与收起</view>
+  </view>
+
+  <view class="nav-grid">
+    <view class="nav-item" bindtap="goScan" hover-class="nav-hover">
+      <text class="nav-title">设备连接</text>
+      <text class="nav-sub">扫描与蓝牙配对</text>
+    </view>
+    <view class="nav-item" bindtap="goLogs" hover-class="nav-hover">
+      <text class="nav-title">运行日志</text>
+      <text class="nav-sub">通信与状态记录</text>
+    </view>
+    <view class="nav-item" bindtap="goSettings" hover-class="nav-hover">
+      <text class="nav-title">系统设置</text>
+      <text class="nav-sub">模式与设备信息</text>
+    </view>
+  </view>
+
+  <view class="footnote">SolarBox 智能太阳能电源控制系统 · V{{version}}</view>
+</view>

@@ -1,0 +1,35 @@
+<view class="page">
+  <view class="header">
+    <text class="page-title">运行日志</text>
+    <text class="page-sub">共 {{total}} 条 · 记录通信、状态与系统事件</text>
+  </view>
+
+  <scroll-view class="filter-row" scroll-x="true" show-scrollbar="{{false}}">
+    <view class="filter-chip {{filter == item.key ? 'active' : ''}}" wx:for="{{filters}}" wx:key="key" data-key="{{item.key}}" bindtap="onFilterTap">
+      <text>{{item.label}}</text>
+      <text class="filter-count">{{item.count}}</text>
+    </view>
+  </scroll-view>
+
+  <view class="card log-card" wx:if="{{logs.length}}">
+    <view class="log-row" wx:for="{{logs}}" wx:key="id">
+      <view class="log-dot {{item.level}}"></view>
+      <view class="log-body">
+        <view class="log-top">
+          <text class="log-time">{{item.time}}</text>
+          <text class="log-cat">{{item.categoryLabel}}</text>
+        </view>
+        <text class="log-text">{{item.text}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty card" wx:if="{{!logs.length}}">
+    <text>暂无运行日志</text>
+  </view>
+
+  <view class="actions">
+    <view class="btn btn-ghost flex-1" bindtap="onCopyTap" hover-class="btn-hover">复制全部</view>
+    <view class="btn btn-ghost flex-1 danger" bindtap="onClearTap" hover-class="btn-hover">清空日志</view>
+  </view>
+</view>

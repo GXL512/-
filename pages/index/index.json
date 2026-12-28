@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "SolarBox 智控",
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "light",
+  "usingComponents": {
+    "battery-gauge": "../../components/battery-gauge/battery-gauge",
+    "panel-scene": "../../components/panel-scene/panel-scene"
+  }
+}

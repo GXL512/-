@@ -1,0 +1,20 @@
+<view class="scene {{connected ? '' : 'offline'}}">
+  <view class="sun"></view>
+  <view class="haze"></view>
+  <view class="ground"></view>
+
+  <view class="case">
+    <view class="case-top"></view>
+    <view class="case-led {{active ? 'on' : ''}}"></view>
+    <view class="case-vent"></view>
+  </view>
+
+  <view class="arm" style="{{armStyle}}"></view>
+
+  <view class="panel {{active ? 'active' : ''}} {{moving ? 'moving' : ''}}" style="{{panelStyle}}">
+    <view class="panel-grid"></view>
+    <view class="panel-line"></view>
+  </view>
+
+  <view class="beam" wx:if="{{active}}"></view>
+</view>

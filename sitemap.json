@@ -1,0 +1,9 @@
+{
+  "desc": "SolarBox 智能太阳能电源控制系统页面索引配置",
+  "rules": [
+    {
+      "action": "allow",
+      "page": "*"
+    }
+  ]
+}
