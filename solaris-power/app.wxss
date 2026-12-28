@@ -1,0 +1,145 @@
+page {
+  background: #08110E;
+  color: #F4F7F2;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+view,
+text,
+button,
+scroll-view,
+image {
+  box-sizing: border-box;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  line-height: normal;
+  color: inherit;
+  font-size: inherit;
+}
+
+button::after {
+  border: none;
+}
+
+.page-shell {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 60% at 92% -4%, rgba(255, 184, 77, 0.16) 0%, rgba(255, 184, 77, 0) 55%),
+    radial-gradient(90% 45% at 0% 30%, rgba(70, 148, 112, 0.12) 0%, rgba(70, 148, 112, 0) 65%),
+    linear-gradient(180deg, #0A1511 0%, #08110E 52%, #070E0B 100%);
+}
+
+.page-body {
+  position: relative;
+  z-index: 2;
+  padding: 0 32rpx;
+}
+
+.safe-bottom {
+  height: calc(32rpx + env(safe-area-inset-bottom));
+}
+
+.num-font {
+  font-family: "DIN Alternate", "Bahnschrift", "Avenir Next Condensed", "Helvetica Neue", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.tap {
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.tap:active {
+  opacity: 0.84;
+  transform: scale(0.97);
+}
+
+/* 自定义导航栏 */
+.nav-bar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  padding-left: 32rpx;
+  padding-right: 32rpx;
+}
+
+.nav-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64rpx;
+  height: 64rpx;
+  margin-left: -12rpx;
+  margin-right: 8rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.nav-back-icon {
+  width: 20rpx;
+  height: 20rpx;
+  border-left: 4rpx solid #F4F7F2;
+  border-bottom: 4rpx solid #F4F7F2;
+  transform: rotate(45deg);
+  margin-left: 6rpx;
+  border-radius: 2rpx;
+}
+
+.nav-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: #F4F7F2;
+}
+
+/* 动效 */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-soft {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(22rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.spinner {
+  width: 26rpx;
+  height: 26rpx;
+  border: 3rpx solid rgba(255, 255, 255, 0.25);
+  border-top-color: #FFC24B;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+.spinner.dark {
+  border-color: rgba(8, 17, 14, 0.2);
+  border-top-color: #1B2B22;
+}

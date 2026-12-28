@@ -1,0 +1,154 @@
+<view class="page-shell connect-page">
+  <view class="ambient ambient-a"></view>
+  <view class="ambient ambient-b"></view>
+
+  <view class="nav-bar" style="padding-top: {{statusBarHeight}}px; height: {{statusBarHeight + navBarHeight}}px;">
+    <view class="nav-back tap" bindtap="onBack">
+      <view class="nav-back-icon"></view>
+    </view>
+    <text class="nav-title">连接设备</text>
+  </view>
+
+  <view class="page-body">
+    <!-- 顶部引导 -->
+    <view class="pair-hero">
+      <text class="pair-eyebrow">DEVICE PAIRING</text>
+      <text class="pair-title">连接你的户外电源</text>
+      <text class="pair-desc">给设备上电并靠近手机 1 米内，选择下方设备完成蓝牙直连</text>
+
+      <view class="radar {{scanning ? 'is-scanning' : ''}} {{connectingId || demoBusy ? 'is-connecting' : ''}} {{!scanning && !connectingId && !demoBusy ? 'is-idle' : ''}}">
+        <view class="radar-ring r3"></view>
+        <view class="radar-ring r2"></view>
+        <view class="radar-ring r1"></view>
+        <view class="radar-sweep"></view>
+        <view class="radar-center">
+          <image wx:if="{{scanning || connectingId || demoBusy}}" src="/assets/icons/ic_bluetooth_dark.png" class="radar-center-icon" mode="aspectFit"></image>
+          <image wx:else src="/assets/icons/ic_bluetooth_amber.png" class="radar-center-icon" mode="aspectFit"></image>
+        </view>
+      </view>
+    </view>
+
+    <!-- 当前连接 -->
+    <view class="current-banner" wx:if="{{connected}}">
+      <view class="current-dot"></view>
+      <text class="current-text">当前已连接：{{currentDeviceName}}</text>
+      <text class="current-link" bindtap="onBackToHome">返回控制</text>
+    </view>
+
+    <!-- 错误提示 -->
+    <view class="error-card" wx:if="{{errorView}}">
+      <view class="error-head">
+        <view class="error-badge">!</view>
+        <text class="error-title">{{errorView.title}}</text>
+      </view>
+      <text class="error-desc">{{errorView.desc}}</text>
+      <view class="error-actions">
+        <button class="error-btn is-primary tap" bindtap="onRetry">{{errorView.retryText}}</button>
+        <button class="error-btn tap" wx:if="{{errorView.showSetting}}" bindtap="onOpenSetting">打开设置</button>
+      </view>
+    </view>
+
+    <!-- 开发工具模拟蓝牙提示 -->
+    <view class="sim-banner" wx:if="{{simulatorMode}}">
+      <view class="sim-dot"></view>
+      <view class="sim-copy">
+        <text class="sim-title">开发工具模拟蓝牙已启用</text>
+        <text class="sim-desc">将虚拟广播 JDY-23（服务 FFE0 / 特征 FFE1），用于在模拟器中测试完整蓝牙连接流程</text>
+      </view>
+    </view>
+
+    <!-- 搜索状态 -->
+    <view class="scan-bar">
+      <view class="scan-status">
+        <view wx:if="{{scanning}}" class="spinner tiny"></view>
+        <text>{{scanStatusText}}</text>
+      </view>
+      <button class="scan-btn {{!scanning ? 'is-primary' : ''}} {{connectingId || demoBusy ? 'is-disabled' : ''}}" bindtap="onToggleScan">
+        <view wx:if="{{scanning}}" class="spinner tiny"></view>
+        <text>{{scanning ? '停止搜索' : '重新搜索'}}</text>
+      </button>
+    </view>
+
+    <!-- 设备列表 -->
+    <view class="device-list">
+      <block wx:if="{{devices.length}}">
+        <view
+          wx:for="{{devices}}"
+          wx:key="deviceId"
+          class="device-item {{item.target ? 'is-target' : ''}} {{connectingId === item.deviceId ? 'is-busy' : ''}}"
+          data-id="{{item.deviceId}}"
+          bindtap="onTapDevice"
+        >
+          <view class="device-avatar">
+            <image src="/assets/icons/ic_bluetooth_white.png" wx:if="{{!item.target}}" class="device-avatar-icon" mode="aspectFit"></image>
+            <image src="/assets/icons/ic_bluetooth_dark.png" wx:else class="device-avatar-icon" mode="aspectFit"></image>
+          </view>
+          <view class="device-info">
+            <view class="device-name-row">
+              <text class="device-name">{{item.name}}</text>
+              <text class="target-tag" wx:if="{{item.target}}">推荐</text>
+            </view>
+            <text class="device-meta">ID ····{{item.shortId}} · {{item.rssiText}}</text>
+          </view>
+          <view class="device-right">
+            <view class="mini-bars">
+              <view class="mini-bar bar-a {{item.bars[0] ? 'on' : ''}}"></view>
+              <view class="mini-bar bar-b {{item.bars[1] ? 'on' : ''}}"></view>
+              <view class="mini-bar bar-c {{item.bars[2] ? 'on' : ''}}"></view>
+            </view>
+            <view class="connect-btn">
+              <view wx:if="{{connectingId === item.deviceId}}" class="spinner dark tiny"></view>
+              <text wx:elif="{{currentDeviceId === item.deviceId}}">已连接</text>
+              <text wx:else>连接</text>
+            </view>
+          </view>
+        </view>
+      </block>
+
+      <view class="empty-state" wx:else>
+        <view class="empty-icon-wrap">
+          <image src="/assets/icons/ic_radar_amber.png" class="empty-icon" mode="aspectFit"></image>
+        </view>
+        <text class="empty-title">{{errorView ? '暂时无法搜索' : (scanning ? '正在搜索附近设备' : '暂未发现设备')}}</text>
+        <text class="empty-desc">{{errorView ? '请先按上方提示处理蓝牙或权限问题，再重新搜索。' : (scanning ? '请确保设备已上电，JDY-23 指示灯正在闪烁。' : '点击「重新搜索」再试一次，或查看下方排查步骤。')}}</text>
+      </view>
+    </view>
+
+    <!-- 演示模式 -->
+    <view class="demo-card">
+      <view class="demo-icon">
+        <image src="/assets/icons/ic_bolt_amber.png" class="demo-icon-img" mode="aspectFit"></image>
+      </view>
+      <view class="demo-copy">
+        <text class="demo-title">没有硬件？试试演示模式</text>
+        <text class="demo-desc">虚拟 SolarPack 按同一套协议运行，完整体验电量与远程控制</text>
+      </view>
+      <button class="demo-btn tap" bindtap="onDemo">
+        <view wx:if="{{demoBusy}}" class="spinner dark tiny"></view>
+        <text wx:else>体验</text>
+      </button>
+    </view>
+
+    <!-- 排查步骤 -->
+    <view class="help-card">
+      <view class="help-head tap" bindtap="toggleHelp">
+        <view class="help-head-left">
+          <view class="help-q">?</view>
+          <text>连接不上？查看排查步骤</text>
+        </view>
+        <image src="/assets/icons/ic_chevron_muted.png" class="help-chevron {{showHelp ? 'is-open' : ''}}" mode="aspectFit"></image>
+      </view>
+      <view class="help-body" wx:if="{{showHelp}}">
+        <view class="help-step" wx:for="{{helpSteps}}" wx:key="*this">
+          <view class="step-num">{{index + 1}}</view>
+          <text class="step-text">{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="footer-note">
+      <text>JDY-23 · BLE 5.0 串口透传 · 服务 FFE0 / 特征 FFE1</text>
+    </view>
+    <view class="safe-bottom"></view>
+  </view>
+</view>

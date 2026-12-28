@@ -1,0 +1,246 @@
+<view class="page-shell index-page">
+  <view class="ambient ambient-a"></view>
+  <view class="ambient ambient-b"></view>
+
+  <view class="nav-bar" style="padding-top: {{statusBarHeight}}px; height: {{statusBarHeight + navBarHeight}}px;">
+    <view class="brand">
+      <view class="brand-mark">
+        <image src="/assets/icons/ic_sun_dark.png" class="brand-mark-icon" mode="aspectFit"></image>
+      </view>
+      <view class="brand-copy">
+        <text class="brand-name">逐光能源</text>
+        <text class="brand-sub">SOLARIS · FIELD POWER</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="page-body">
+    <!-- 设备连接栏 -->
+    <view class="device-bar {{connected ? 'is-online' : ''}} {{isDemo ? 'is-demo' : ''}} {{connecting ? 'is-busy' : ''}} tap" bindtap="goConnect">
+      <view class="device-bar-left">
+        <view class="status-dot"></view>
+        <view class="device-bar-copy">
+          <text class="device-bar-title">{{connectionTitle}}</text>
+          <text class="device-bar-sub">{{connectionSubtitle}}</text>
+        </view>
+      </view>
+      <view class="device-bar-action">
+        <text wx:if="{{connected}}">切换</text>
+        <text wx:elif="{{connecting}}">连接中</text>
+        <text wx:else>连接</text>
+        <image src="/assets/icons/ic_chevron_muted.png" class="chev-icon" mode="aspectFit"></image>
+      </view>
+    </view>
+
+    <!-- 电量主卡 -->
+    <view class="hero-card">
+      <view class="hero-glow"></view>
+      <view class="hero-top">
+        <view class="eyebrow">
+          <image src="/assets/icons/ic_battery_amber.png" class="eyebrow-icon" mode="aspectFit"></image>
+          <text>剩余电量</text>
+        </view>
+        <view class="charge-chip tone-{{chargeTone}}">
+          <view class="chip-dot"></view>
+          <text>{{chargeLabel}}</text>
+        </view>
+      </view>
+
+      <view class="hero-main">
+        <view class="hero-left">
+          <view class="battery-number-row">
+            <text class="battery-num num-font">{{batteryDisplay}}</text>
+            <text class="battery-unit num-font" wx:if="{{batteryUnit}}">{{batteryUnit}}</text>
+          </view>
+          <text class="hero-hint">{{heroHint}}</text>
+          <text class="hero-updated" wx:if="{{lastUpdateText}}">{{lastUpdateText}}</text>
+        </view>
+
+        <view class="gauge-wrap {{batteryLow ? 'is-low' : ''}}">
+          <view class="gauge-ticks"></view>
+          <view class="gauge-ring" style="{{ringStyle}}">
+            <view class="gauge-inner">
+              <image src="{{gaugeIcon}}" class="gauge-icon" mode="aspectFit"></image>
+              <text class="gauge-caption">{{gaugeCaption}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="hero-metrics">
+        <view class="metric">
+          <text class="metric-label">电池电压</text>
+          <view class="metric-value-row">
+            <text class="metric-value num-font">{{voltageText}}</text>
+            <text class="metric-unit">V</text>
+          </view>
+        </view>
+        <view class="metric-divider"></view>
+        <view class="metric">
+          <text class="metric-label">{{powerLabel}}</text>
+          <view class="metric-value-row">
+            <text class="metric-value num-font">{{powerValue}}</text>
+            <text class="metric-unit">W</text>
+          </view>
+        </view>
+        <view class="metric-divider"></view>
+        <view class="metric">
+          <text class="metric-label">预计续航</text>
+          <view class="metric-value-row">
+            <text class="metric-value num-font">{{runtimeValue}}</text>
+            <text class="metric-unit">{{runtimeUnit}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="inline-notice" wx:if="{{showStaleNotice}}">
+      <view class="spinner tiny"></view>
+      <text>设备状态同步延迟，正在重新查询…</text>
+    </view>
+    <view class="inline-notice" wx:if="{{showWaitingNotice}}">
+      <view class="spinner tiny"></view>
+      <text>已连接，正在等待设备上报状态（每 2 秒自动查询）</text>
+    </view>
+
+    <!-- 控制区标题 -->
+    <view class="section-head">
+      <text class="section-title">设备控制</text>
+      <view class="section-tag">
+        <image src="/assets/icons/ic_lock_muted.png" class="section-tag-icon" mode="aspectFit"></image>
+        <text>离线蓝牙直连</text>
+      </view>
+    </view>
+
+    <!-- 应急照明 -->
+    <view class="control-card light-card {{lightOn ? 'is-on' : ''}}">
+      <view class="card-head">
+        <view class="icon-tile light-tile">
+          <image wx:if="{{lightOn}}" src="/assets/icons/ic_bulb_dark.png" class="tile-icon" mode="aspectFit"></image>
+          <image wx:else src="/assets/icons/ic_bulb_white.png" class="tile-icon" mode="aspectFit"></image>
+        </view>
+        <view class="card-titles">
+          <text class="card-title">应急照明</text>
+          <text class="card-desc">{{lightSubtitle}}</text>
+        </view>
+        <view class="switch {{lightOn ? 'is-on' : ''}} {{lightPending ? 'is-pending' : ''}} {{!connected ? 'is-offline' : ''}}" bindtap="onToggleLight" aria-role="switch" aria-checked="{{lightOn}}">
+          <view class="switch-knob">
+            <view wx:if="{{lightPending}}" class="spinner dark tiny"></view>
+          </view>
+        </view>
+      </view>
+
+      <view class="led-strip {{lightOn ? 'is-on' : ''}}">
+        <view class="led-bars">
+          <view wx:for="{{ledBars}}" wx:key="*this" class="led-bar" style="animation-delay: {{index * 65}}ms;"></view>
+        </view>
+        <view class="led-meta">
+          <text>8 × LED 阵列</text>
+          <text class="led-power">{{lightOn ? '约 4.0 W 输出中' : '待机 · 0 W'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 太阳能板 -->
+    <view class="control-card solar-card">
+      <view class="card-head">
+        <view class="icon-tile solar-tile">
+          <image src="/assets/icons/ic_solar_white.png" class="tile-icon" mode="aspectFit"></image>
+        </view>
+        <view class="card-titles">
+          <text class="card-title">太阳能板</text>
+          <text class="card-desc">双舵机折叠机构 · 18 W 单晶硅</text>
+        </view>
+        <view class="status-chip tone-{{panelChipTone}}">
+          <view class="chip-dot"></view>
+          <text>{{panelStatusText}}</text>
+        </view>
+      </view>
+
+      <view class="solar-scene state-{{panelState}}">
+        <view class="scene-glow"></view>
+        <view class="scene-sun"></view>
+        <view class="scene-cloud cloud-a"></view>
+        <view class="scene-cloud cloud-b"></view>
+        <view class="scene-hill hill-a"></view>
+        <view class="scene-hill hill-b"></view>
+        <view class="scene-ground"></view>
+
+        <view class="solar-assembly">
+          <view class="panel-array">
+            <view class="panel-frame">
+              <view wx:for="{{panelCells}}" wx:key="*this" class="panel-cell">
+                <view class="cell-sheen"></view>
+              </view>
+            </view>
+          </view>
+          <view class="panel-post"></view>
+          <view class="panel-base"></view>
+        </view>
+
+        <view class="scene-badge">
+          <text>{{panelSceneBadge}}</text>
+        </view>
+        <view class="scene-progress" wx:if="{{panelIsMoving}}">
+          <view class="scene-progress-fill" style="width: {{panelProgress}}%;"></view>
+        </view>
+      </view>
+
+      <view class="solar-footer">
+        <view class="solar-hint">
+          <view class="hint-dot {{panelIsMoving ? 'is-blinking' : ''}}"></view>
+          <text>{{panelHintText}}</text>
+        </view>
+        <button class="panel-btn tone-{{panelButtonTone}} {{!panelCanTap && !panelIsMoving ? 'is-disabled' : ''}}" bindtap="onTogglePanel" hover-class="panel-btn-hover">
+          <view wx:if="{{panelIsMoving}}" class="spinner {{panelButtonTone === 'primary' ? 'dark' : ''}}"></view>
+          <image wx:else src="{{panelButtonIcon}}" class="panel-btn-icon" mode="aspectFit"></image>
+          <text>{{panelButtonText}}</text>
+        </button>
+      </view>
+    </view>
+
+    <!-- 连接信息 -->
+    <view class="device-card">
+      <view class="device-card-top">
+        <view class="dc-left">
+          <view class="icon-tile dc-tile">
+            <image src="/assets/icons/ic_bluetooth_amber.png" class="tile-icon" mode="aspectFit"></image>
+          </view>
+          <view class="dc-copy">
+            <text class="dc-name">{{deviceName}}</text>
+            <text class="dc-meta">{{deviceMeta}}</text>
+          </view>
+        </view>
+        <view class="signal" wx:if="{{connected}}">
+          <view class="signal-bars">
+            <view class="signal-bar bar-a {{signalBars[0] ? 'on' : ''}}"></view>
+            <view class="signal-bar bar-b {{signalBars[1] ? 'on' : ''}}"></view>
+            <view class="signal-bar bar-c {{signalBars[2] ? 'on' : ''}}"></view>
+          </view>
+          <text class="signal-label">{{signalLabel}}</text>
+        </view>
+      </view>
+
+      <view class="dc-actions">
+        <button class="ghost-btn" bindtap="onRefresh">
+          <view wx:if="{{refreshing}}" class="spinner tiny"></view>
+          <image wx:elif="{{connected}}" src="/assets/icons/ic_refresh_white.png" class="ghost-icon" mode="aspectFit"></image>
+          <image wx:else src="/assets/icons/ic_refresh_muted.png" class="ghost-icon" mode="aspectFit"></image>
+          <text>{{refreshing ? '同步中…' : '刷新状态'}}</text>
+        </button>
+        <button class="ghost-btn ghost-primary" wx:if="{{connected}}" bindtap="onDisconnect">
+          <text>{{isDemo ? '退出演示' : '断开连接'}}</text>
+        </button>
+        <button class="ghost-btn ghost-primary" wx:else bindtap="goConnect">
+          <text>连接设备</text>
+        </button>
+      </view>
+    </view>
+
+    <view class="footer-note">
+      <image src="/assets/icons/ic_lock_muted.png" class="footer-icon" mode="aspectFit"></image>
+      <text>蓝牙直连，不经过云端 · 无网络环境也可控制</text>
+    </view>
+    <view class="safe-bottom"></view>
+  </view>
+</view>
